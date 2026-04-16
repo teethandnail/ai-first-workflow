@@ -1,0 +1,1499 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-First Workflow Visual Map</title>
+    <style>
+      :root {
+        --bg: #08121f;
+        --bg-soft: #0f1d31;
+        --panel: rgba(11, 23, 39, 0.8);
+        --panel-2: rgba(16, 29, 49, 0.92);
+        --line: rgba(130, 190, 255, 0.18);
+        --text: #e9f1fb;
+        --muted: #8ea7c5;
+        --accent: #70d6ff;
+        --accent-2: #8df0cc;
+        --warn: #ffcc66;
+        --risk: #ff7d81;
+        --clear: #7ef0c7;
+        --todo: #ffca5c;
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        font-family: "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 20% 10%, rgba(112, 214, 255, 0.14), transparent 24%),
+          radial-gradient(circle at 80% 18%, rgba(141, 240, 204, 0.12), transparent 18%),
+          radial-gradient(circle at 50% 100%, rgba(255, 125, 129, 0.08), transparent 28%),
+          linear-gradient(180deg, #08111c 0%, #07101b 38%, #050c15 100%);
+      }
+
+      body {
+        padding: 22px;
+      }
+
+      .page {
+        max-width: 1600px;
+        margin: 0 auto;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      .hero-card,
+      .summary-card,
+      .panel,
+      .timeline-card {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(16px);
+      }
+
+      .hero-card {
+        padding: 26px 28px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-card::after {
+        content: "";
+        position: absolute;
+        inset: auto -10% -55% auto;
+        width: 420px;
+        height: 420px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(112, 214, 255, 0.18), transparent 60%);
+        pointer-events: none;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+        padding: 9px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(112, 214, 255, 0.22);
+        background: rgba(112, 214, 255, 0.08);
+      }
+
+      h1 {
+        margin: 18px 0 12px;
+        font-size: clamp(30px, 4vw, 56px);
+        line-height: 1.02;
+        letter-spacing: -0.04em;
+      }
+
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.8;
+        max-width: 780px;
+      }
+
+      .metrics {
+        margin-top: 22px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .metric {
+        padding: 14px 16px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 22px;
+        margin-bottom: 4px;
+      }
+
+      .metric span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .summary-card {
+        padding: 22px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 10px 12px;
+        font-size: 12px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        box-shadow: 0 0 12px currentColor;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr) 390px;
+        gap: 18px;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .panel-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .panel-title h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .panel-title span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .tree-group {
+        padding: 14px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        margin-bottom: 12px;
+      }
+
+      .tree-group h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+      }
+
+      .tree-group p {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .tree-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tree-buttons button,
+      .node-actions button,
+      .status-actions button,
+      .focus-actions button {
+        appearance: none;
+        border: 0;
+        cursor: pointer;
+        color: var(--text);
+      }
+
+      .tree-buttons button {
+        padding: 8px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .tree-buttons button.active {
+        background: rgba(112, 214, 255, 0.16);
+        border-color: rgba(112, 214, 255, 0.34);
+        color: #dff7ff;
+      }
+
+      .main-stage {
+        position: relative;
+        min-height: 860px;
+        overflow: hidden;
+        padding: 20px;
+        background:
+          linear-gradient(180deg, rgba(9, 21, 38, 0.92), rgba(7, 15, 28, 0.98)),
+          radial-gradient(circle at center, rgba(112, 214, 255, 0.09), transparent 45%);
+      }
+
+      .stage-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        background-size: 38px 38px;
+        mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1), transparent 84%);
+        pointer-events: none;
+      }
+
+      .stage-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 18px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .stage-head h2 {
+        margin: 0 0 4px;
+        font-size: 20px;
+      }
+
+      .stage-head p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .focus-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .focus-actions button {
+        padding: 9px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 12px;
+      }
+
+      .focus-actions button.active {
+        background: rgba(141, 240, 204, 0.15);
+        border-color: rgba(141, 240, 204, 0.32);
+      }
+
+      .flow-viewport {
+        position: relative;
+        height: 730px;
+        overflow: hidden;
+        border-radius: 24px;
+      }
+
+      .flow-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        perspective: 1500px;
+        transform-origin: top left;
+        will-change: transform;
+      }
+
+      .connections {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      .node {
+        position: absolute;
+        width: 190px;
+        min-height: 122px;
+        padding: 16px;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)),
+          rgba(9, 18, 31, 0.88);
+        box-shadow:
+          0 24px 45px rgba(0, 0, 0, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transform-style: preserve-3d;
+        transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+        cursor: pointer;
+      }
+
+      .node:hover {
+        transform: translateY(-6px) scale(1.02) rotateX(10deg) rotateY(-8deg);
+        border-color: rgba(112, 214, 255, 0.38);
+      }
+
+      .node.active {
+        border-color: rgba(112, 214, 255, 0.48);
+        box-shadow:
+          0 28px 60px rgba(0, 0, 0, 0.42),
+          0 0 0 1px rgba(112, 214, 255, 0.14),
+          0 0 36px rgba(112, 214, 255, 0.16);
+      }
+
+      .node.dim {
+        opacity: 0.22;
+        filter: saturate(0.65);
+      }
+
+      .node::before {
+        content: "";
+        position: absolute;
+        inset: auto 18px -14px 18px;
+        height: 16px;
+        background: rgba(0, 0, 0, 0.45);
+        border-radius: 50%;
+        filter: blur(10px);
+        transform: translateZ(-30px);
+      }
+
+      .node .layer {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .node h3 {
+        margin: 8px 0 8px;
+        font-size: 18px;
+      }
+
+      .node p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #c5d5ea;
+      }
+
+      .node .tags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+
+      .badge {
+        font-size: 11px;
+        padding: 6px 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #dce8f8;
+      }
+
+      .status-clear {
+        color: var(--clear);
+      }
+
+      .status-todo {
+        color: var(--todo);
+      }
+
+      .status-risk {
+        color: var(--risk);
+      }
+
+      .side-scroll {
+        display: grid;
+        gap: 14px;
+        max-height: 860px;
+        overflow: auto;
+        padding-right: 6px;
+      }
+
+      .card {
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 16px;
+      }
+
+      .card h3,
+      .card h4 {
+        margin: 0 0 10px;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .detail-title {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: flex-start;
+      }
+
+      .detail-title h2 {
+        margin: 0;
+        font-size: 24px;
+      }
+
+      .detail-title p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 14px;
+      }
+
+      .list {
+        margin: 0;
+        padding-left: 18px;
+        color: #d4e1f2;
+        line-height: 1.7;
+        font-size: 14px;
+      }
+
+      .list li + li {
+        margin-top: 6px;
+      }
+
+      .key-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .node-actions,
+      .status-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .primary {
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #7ce1ff, #7fe7be);
+        color: #04101b;
+        font-weight: 700;
+      }
+
+      .secondary,
+      .ghost {
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font-weight: 600;
+      }
+
+      .ghost.active {
+        background: rgba(112, 214, 255, 0.14);
+        border-color: rgba(112, 214, 255, 0.32);
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 132px;
+        resize: vertical;
+        border-radius: 18px;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(1, 10, 18, 0.54);
+        color: var(--text);
+        font: inherit;
+        line-height: 1.7;
+      }
+
+      .prompt-box {
+        white-space: pre-wrap;
+        line-height: 1.7;
+        font-size: 13px;
+        color: #d9e6f7;
+      }
+
+      .timeline {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .timeline-card {
+        padding: 16px;
+      }
+
+      .timeline-card h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+
+      .timeline-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .footer-note {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 12px;
+        text-align: right;
+      }
+
+      @media (max-width: 1320px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .side-scroll {
+          max-height: none;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+
+        .metrics,
+        .timeline,
+        .key-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 700px) {
+        body {
+          padding: 14px;
+        }
+
+        .hero-card,
+        .summary-card,
+        .panel {
+          padding: 16px;
+        }
+
+        .metrics,
+        .timeline,
+        .key-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .flow-viewport {
+          height: 1240px;
+        }
+
+        .main-stage {
+          min-height: 1380px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="hero-card">
+          <div class="eyebrow">AI-First Workflow Visual Map</div>
+          <h1>以 AI 为中心的系统设计总览</h1>
+          <p>
+            这不是普通流程图，而是一个可审核的系统地图。你可以从全局看清产品想法、AI
+            实现、审查、CI、发布、观测、分诊、修复、自愈、组织协作和基础设施之间的关系，再逐个节点补齐目标、约束、风险和验证。
+          </p>
+          <div class="metrics">
+            <div class="metric">
+              <strong>14</strong>
+              <span>核心节点</span>
+            </div>
+            <div class="metric">
+              <strong>4</strong>
+              <span>系统层级</span>
+            </div>
+            <div class="metric">
+              <strong>3</strong>
+              <span>状态标签</span>
+            </div>
+            <div class="metric">
+              <strong>1</strong>
+              <span>全局闭环视图</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="panel-title">
+            <h2>阅读方式</h2>
+            <span>总览 + 深挖</span>
+          </div>
+          <div class="legend">
+            <div class="chip"><span class="dot status-clear" style="background: currentColor"></span>已清晰</div>
+            <div class="chip"><span class="dot status-todo" style="background: currentColor"></span>待补充</div>
+            <div class="chip"><span class="dot status-risk" style="background: currentColor"></span>高风险</div>
+          </div>
+          <div class="card">
+            <h3>推荐工作方式</h3>
+            <p class="muted">
+              先在中间看全局依赖，再从左侧按分组进入节点。右侧不是注释区，而是审核区: 每个节点都应该能说明目标、输入输出、约束、失败模式、验证方式，以及你希望 AI 补全的内容。
+            </p>
+          </div>
+          <div class="card">
+            <h3>适合拿来问 AI 的问题</h3>
+            <ul class="list">
+              <li>这个节点最容易漏掉的失败模式是什么？</li>
+              <li>如果我要把这个节点自动化，需要哪些前置条件？</li>
+              <li>上下游节点之间，哪里最容易形成新的瓶颈？</li>
+              <li>验证机制怎样才能从“看起来正确”变成“可强制执行”？</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="panel">
+          <div class="panel-title">
+            <h2>流程树</h2>
+            <span>按分组筛选</span>
+          </div>
+          <div id="tree"></div>
+        </aside>
+
+        <main class="panel main-stage">
+          <div class="stage-grid"></div>
+          <div class="stage-head">
+            <div>
+              <h2>3D / 伪 3D 节点总览</h2>
+              <p>点击节点查看详情，双击同一节点可以更聚焦地检查这条链路。</p>
+            </div>
+            <div class="focus-actions" id="focusActions"></div>
+          </div>
+          <div class="flow-viewport" id="flowViewport">
+            <div class="flow-canvas" id="flowCanvas">
+              <svg class="connections" id="connections"></svg>
+            </div>
+          </div>
+        </main>
+
+        <aside class="panel">
+          <div class="side-scroll">
+            <div class="card">
+              <div class="detail-title">
+                <div>
+                  <h2 id="detailTitle"></h2>
+                  <p id="detailSummary"></p>
+                </div>
+                <div id="detailStatusChip" class="chip"></div>
+              </div>
+            </div>
+
+            <div class="key-grid">
+              <div class="card">
+                <h4>目标</h4>
+                <p class="muted" id="detailGoal"></p>
+              </div>
+              <div class="card">
+                <h4>所在层级</h4>
+                <p class="muted" id="detailLayer"></p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4>输入</h4>
+              <ul class="list" id="detailInputs"></ul>
+            </div>
+
+            <div class="card">
+              <h4>输出</h4>
+              <ul class="list" id="detailOutputs"></ul>
+            </div>
+
+            <div class="card">
+              <h4>关键约束 / 风险</h4>
+              <ul class="list" id="detailRisks"></ul>
+            </div>
+
+            <div class="card">
+              <h4>验证机制</h4>
+              <ul class="list" id="detailValidations"></ul>
+            </div>
+
+            <div class="card">
+              <h4>依赖系统</h4>
+              <ul class="list" id="detailDependencies"></ul>
+            </div>
+
+            <div class="card">
+              <h4>让 AI 补全本节点</h4>
+              <div class="prompt-box" id="promptBox"></div>
+              <div class="node-actions" style="margin-top: 14px">
+                <button class="primary" id="copyPrompt">复制补全提示词</button>
+                <button class="secondary" id="markReviewed">标记为已审过</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4>补充记录</h4>
+              <textarea id="nodeNotes" placeholder="在这里记录你补充的判断、疑问、决策和待核对项。内容会保存在浏览器本地。"></textarea>
+              <div class="status-actions" style="margin-top: 14px">
+                <button class="ghost" data-status="clear">设为已清晰</button>
+                <button class="ghost" data-status="todo">设为待补充</button>
+                <button class="ghost" data-status="risk">设为高风险</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="timeline">
+        <div class="timeline-card">
+          <h3>第一层: 产品与发布闭环</h3>
+          <p>从想法定义到发布与灰度，不追求长文档，而追求可执行、可验证、可回滚的路径。</p>
+        </div>
+        <div class="timeline-card">
+          <h3>第二层: 故障自愈闭环</h3>
+          <p>观测、聚类、打分、建单、修复、验证、关闭，形成无须等人“主动发现”的主动运营系统。</p>
+        </div>
+        <div class="timeline-card">
+          <h3>第三层: 底层支撑</h3>
+          <p>Monorepo、结构化日志、Feature Flag、自动回滚、可预测的 CI/CD，是 AI 能稳定参与的前提。</p>
+        </div>
+        <div class="timeline-card">
+          <h3>第四层: 组织与角色</h3>
+          <p>Architect 设计系统与约束，Operator 做验证与修饰，AI 是主要执行者而不是附属工具。</p>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        数据基础来自 `docs/x-intuitiveml-2043545596699750791.md` 的系统化整理。
+      </div>
+    </div>
+
+    <script>
+      const groups = [
+        {
+          id: "release",
+          title: "产品与发布闭环",
+          subtitle: "Idea -> Build -> Review -> Test -> Deploy",
+          focus: ["idea", "prompt", "build", "review", "ci", "deploy", "flags"]
+        },
+        {
+          id: "heal",
+          title: "故障自愈闭环",
+          subtitle: "Observe -> Triage -> Fix -> Verify -> Close",
+          focus: ["observe", "triage", "fix", "rollback"]
+        },
+        {
+          id: "infra",
+          title: "基础设施与验证体系",
+          subtitle: "Monorepo / Logs / Rollback / Issue Loop",
+          focus: ["monorepo", "logs", "flags", "rollback", "ci", "triage"]
+        },
+        {
+          id: "org",
+          title: "组织与角色分工",
+          subtitle: "Architect / Operator / AI Agent",
+          focus: ["architect", "operator", "build", "review"]
+        }
+      ];
+
+      const nodes = [
+        {
+          id: "idea",
+          title: "产品想法",
+          layer: "product",
+          summary: "不是长规格文档，而是结构化、可执行、带约束的任务定义。",
+          goal: "让需求足够清晰，能直接被 AI 与人协作系统消费，而不是变成长周期文档流程。",
+          inputs: ["业务目标", "用户问题", "指标假设", "上下文约束"],
+          outputs: ["结构化任务定义", "成功标准", "范围边界", "验收方式"],
+          risks: ["需求描述抽象但不可执行", "没有明确成功指标", "任务边界不清造成 AI 胡乱扩展"],
+          validations: ["是否能被拆成明确动作", "是否存在可验证指标", "是否定义了不做什么"],
+          dependencies: ["Architect", "Monorepo 上下文", "Feature Flag 策略"],
+          aiPrompts: [
+            "把这个需求改写成可交给 AI 执行的结构化任务。",
+            "列出这个需求最容易被误解的边界条件。",
+            "补充这个需求的验收标准与失败判定。"
+          ],
+          status: "todo",
+          x: 6,
+          y: 110,
+          rx: -10,
+          ry: -12
+        },
+        {
+          id: "prompt",
+          title: "任务编排",
+          layer: "product",
+          summary: "把目标、约束、代码上下文、测试要求打包成 Agent 可执行任务。",
+          goal: "把人类意图转换成 AI 可持续复用的任务格式，而不是一次性 prompt。",
+          inputs: ["结构化需求", "代码库上下文", "约束条件", "验证要求"],
+          outputs: ["实施计划", "子任务拆解", "上下游依赖", "执行提示词"],
+          risks: ["上下文不完整", "缺少约束导致 AI 乱改", "没有把验证要求前置"],
+          validations: ["能否自动拆任务", "是否包含测试要求", "是否说明依赖与禁止修改范围"],
+          dependencies: ["产品想法", "Monorepo", "Architect"],
+          aiPrompts: [
+            "为这个节点生成一份可复用的 SOP 模板。",
+            "补齐 Agent 在执行前必须具备的上下文。",
+            "列出最少需要写入任务定义的约束字段。"
+          ],
+          status: "todo",
+          x: 220,
+          y: 80,
+          rx: 10,
+          ry: 8
+        },
+        {
+          id: "build",
+          title: "AI 实现",
+          layer: "build",
+          summary: "Agent 拆解任务、写代码、生成测试，并提交 PR。",
+          goal: "让 AI 成为主要执行者，但输出必须进入严格的系统化验证。",
+          inputs: ["任务编排结果", "仓库上下文", "约束清单", "测试策略"],
+          outputs: ["代码变更", "自生成测试", "PR 描述", "实施说明"],
+          risks: ["局部看似正确但破坏整体", "生成测试覆盖不够", "对边界与副作用理解不全"],
+          validations: ["是否限定修改范围", "是否输出测试", "是否说明潜在影响面"],
+          dependencies: ["任务编排", "Monorepo", "CI 验证", "AI 审查"],
+          aiPrompts: [
+            "列出这个实现节点最容易漏掉的系统级风险。",
+            "补齐 Agent 生成测试时应覆盖的边界条件。",
+            "把这个节点的输出格式标准化。"
+          ],
+          status: "clear",
+          x: 446,
+          y: 126,
+          rx: -8,
+          ry: -10
+        },
+        {
+          id: "review",
+          title: "AI 审查",
+          layer: "test",
+          summary: "质量、安全、依赖三路并行审查，把风险尽量前置。",
+          goal: "在进入主干前，系统性识别逻辑错误、安全边界与依赖风险。",
+          inputs: ["PR 变更", "代码上下文", "风险规则", "依赖清单"],
+          outputs: ["审查意见", "风险分级", "阻断决策", "修复建议"],
+          risks: ["审查结果只是建议，没有强制性", "规则库不完整", "AI 审查本身缺少可解释性"],
+          validations: ["是否为 gate 而不是 comment", "是否按类别并行审查", "是否能给出可行动修复建议"],
+          dependencies: ["AI 实现", "CI 验证", "依赖策略"],
+          aiPrompts: [
+            "帮我把这个节点扩展成质量 / 安全 / 依赖三个审查子系统。",
+            "补充这个节点的失败模式与误报风险。",
+            "如何让这个节点从建议变成强制 gate？"
+          ],
+          status: "todo",
+          x: 684,
+          y: 86,
+          rx: 10,
+          ry: 8
+        },
+        {
+          id: "ci",
+          title: "CI 验证",
+          layer: "test",
+          summary: "类型、lint、单测、集成、E2E、环境一致性全部强制校验。",
+          goal: "把“应该没问题”转换成“在标准化流水线里通过了”。",
+          inputs: ["代码变更", "测试集", "构建脚本", "环境规则"],
+          outputs: ["通过或阻断结果", "失败原因", "环境一致性报告"],
+          risks: ["验证不覆盖真实风险", "环境漂移", "测试速度太慢反而成新瓶颈"],
+          validations: ["是否覆盖关键测试类型", "是否保证环境一致", "是否为 AI 提供可读失败信号"],
+          dependencies: ["AI 实现", "AI 审查", "Structured Logs"],
+          aiPrompts: [
+            "请帮我补全这个节点的 CI 检查清单。",
+            "识别这里最容易产生假阳性或假阴性的验证项。",
+            "如何让失败信息更适合 AI 后续修复？"
+          ],
+          status: "clear",
+          x: 918,
+          y: 136,
+          rx: -10,
+          ry: -8
+        },
+        {
+          id: "deploy",
+          title: "发布推进",
+          layer: "deploy",
+          summary: "Dev -> Test -> Prod 多阶段推进，并在每阶段做验证。",
+          goal: "让发布不是一次性跳跃，而是受控、可回退、可观察的推进过程。",
+          inputs: ["CI 通过结果", "部署配置", "阶段环境", "发布策略"],
+          outputs: ["环境变更", "阶段验证结果", "最终上线状态"],
+          risks: ["阶段间验证不一致", "发布失败无明确止损", "Prod 验证过于滞后"],
+          validations: ["每阶段是否有可量化检查", "是否有中断条件", "是否与回滚系统打通"],
+          dependencies: ["CI 验证", "Rollback", "Feature Flag", "Observe"],
+          aiPrompts: [
+            "把这个发布节点拆成 Dev / Test / Prod 三段并补全每段检查点。",
+            "补充发布阶段的自动止损条件。",
+            "如何把这个节点设计得更适合 Agent 推断失败原因？"
+          ],
+          status: "todo",
+          x: 1142,
+          y: 94,
+          rx: 9,
+          ry: 10
+        },
+        {
+          id: "flags",
+          title: "Feature Flag",
+          layer: "deploy",
+          summary: "灰度、AB、即时 Kill，保证新功能可实验、可撤回。",
+          goal: "让上线变成受控实验，不把每次发布都当成不可逆操作。",
+          inputs: ["发布版本", "策略配置", "人群规则", "指标基线"],
+          outputs: ["灰度状态", "实验结果", "即时开关能力"],
+          risks: ["Flag 管理混乱", "没有明确 kill 规则", "实验设计与业务指标断裂"],
+          validations: ["是否支持团队内测、百分比放量、快速关闭", "是否绑定关键指标", "是否记录试验结论"],
+          dependencies: ["发布推进", "Observe", "Rollback"],
+          aiPrompts: [
+            "补充这个节点的放量策略与 kill switch 规则。",
+            "列出 Feature Flag 最常见的治理问题。",
+            "如何让 AI 自动判断该继续放量还是回退？"
+          ],
+          status: "clear",
+          x: 1120,
+          y: 292,
+          rx: -8,
+          ry: -8
+        },
+        {
+          id: "observe",
+          title: "观测系统",
+          layer: "observe",
+          summary: "日志、指标、异常、告警必须结构化并可被 AI 查询。",
+          goal: "让线上系统对 AI 透明可读，否则后续 triage 和修复都靠猜。",
+          inputs: ["运行日志", "异常事件", "业务指标", "部署信息"],
+          outputs: ["结构化信号", "健康摘要", "告警流"],
+          risks: ["日志不可结构化查询", "指标碎片化", "告警噪音过高"],
+          validations: ["是否结构化", "是否能定位到用户 / 端点 / 时间段", "是否适合 AI 聚类分析"],
+          dependencies: ["发布推进", "Structured Logs", "Triage", "Rollback"],
+          aiPrompts: [
+            "帮我补全这个节点需要的日志字段和指标字段。",
+            "列出最影响 AI 诊断效果的观测缺口。",
+            "如何设计每天自动健康总结？"
+          ],
+          status: "clear",
+          x: 866,
+          y: 346,
+          rx: 10,
+          ry: 8
+        },
+        {
+          id: "triage",
+          title: "分诊引擎",
+          layer: "observe",
+          summary: "聚类错误、评估严重度、生成工单，并去重或复开。",
+          goal: "把线上噪音整理成可执行问题队列，而不是让人类自己捞日志。",
+          inputs: ["CloudWatch / Sentry 事件", "历史工单", "影响面信息"],
+          outputs: ["聚类结果", "严重度评分", "Linear 工单", "回归复开"],
+          risks: ["错误聚类不准", "严重度打分失真", "重复工单导致噪音"],
+          validations: ["是否带样例日志和影响面", "是否能去重与复开", "是否能形成清晰 investigation path"],
+          dependencies: ["观测系统", "Issue System", "修复"],
+          aiPrompts: [
+            "帮我把分诊引擎拆成聚类、评分、建单、去重、复开几个子步骤。",
+            "补充这个节点的评分维度。",
+            "分诊结果应该如何传给修复节点最有效？"
+          ],
+          status: "todo",
+          x: 620,
+          y: 390,
+          rx: -9,
+          ry: -10
+        },
+        {
+          id: "fix",
+          title: "修复闭环",
+          layer: "observe",
+          summary: "AI 给出修复方向，人负责验证风险，再走相同发布流水线。",
+          goal: "让 bug fix 不脱离主流程，而是共享同一套审查、验证、发布和复核系统。",
+          inputs: ["工单", "诊断上下文", "日志样例", "影响分析"],
+          outputs: ["修复方案", "代码变更", "验证结果", "自动关闭或继续跟踪"],
+          risks: ["只修表面症状", "没有验证原始错误是否消失", "修复与主流程割裂"],
+          validations: ["是否回到 AI 审查与 CI", "是否上线后重新验证", "是否自动关闭工单"],
+          dependencies: ["分诊引擎", "AI 实现", "AI 审查", "CI 验证", "Observe"],
+          aiPrompts: [
+            "补充这个节点里 AI 和人各自负责的职责边界。",
+            "列出修复闭环最容易漏掉的复验动作。",
+            "如何定义‘修复成功’而不是‘暂时没报错’？"
+          ],
+          status: "risk",
+          x: 364,
+          y: 332,
+          rx: 8,
+          ry: 12
+        },
+        {
+          id: "rollback",
+          title: "自动回滚",
+          layer: "deploy",
+          summary: "指标恶化时自动止损，把失败影响压缩到最小。",
+          goal: "让系统对发布失败有自动免疫力，而不是事后人工扑火。",
+          inputs: ["部署结果", "异常指标", "阈值规则", "回滚策略"],
+          outputs: ["回滚动作", "失败记录", "重新验证结果"],
+          risks: ["阈值定义不合理", "触发太慢", "回滚后没有完成复验"],
+          validations: ["是否绑定核心指标", "是否自动触发", "是否与发布、观测、工单联动"],
+          dependencies: ["发布推进", "观测系统", "Feature Flag"],
+          aiPrompts: [
+            "补全回滚节点的触发条件和验证动作。",
+            "识别过度回滚与回滚不及时的平衡点。",
+            "如何让回滚结果自动反馈给 triage 和 issue 系统？"
+          ],
+          status: "todo",
+          x: 1130,
+          y: 488,
+          rx: 9,
+          ry: -9
+        },
+        {
+          id: "monorepo",
+          title: "Monorepo",
+          layer: "infra",
+          summary: "让 AI 能看全局、做跨模块推理，并能本地跑完整验证。",
+          goal: "提高系统对 AI 的可见性，让 agent 不再在分裂仓库里盲走。",
+          inputs: ["代码仓结构", "服务边界", "共享规范"],
+          outputs: ["全局可读上下文", "统一验证入口", "跨模块可推理性"],
+          risks: ["代码边界混乱", "仓库过重", "规范没有配套自动化"],
+          validations: ["是否让 AI 真能看见关键依赖", "是否降低跨仓修改成本", "是否支持统一测试"],
+          dependencies: ["Architect", "AI 实现", "CI 验证"],
+          aiPrompts: [
+            "把 Monorepo 节点进一步展开成对 AI 友好的设计原则。",
+            "列出从多仓迁移到 Monorepo 的风险清单。",
+            "补充这个节点与测试、发布、审查的关系。"
+          ],
+          status: "clear",
+          x: 36,
+          y: 514,
+          rx: -8,
+          ry: 10
+        },
+        {
+          id: "logs",
+          title: "Structured Logs",
+          layer: "infra",
+          summary: "如果 AI 读不懂日志，就无法稳定诊断和自愈。",
+          goal: "把系统运行信号做成机器可读资产，而不是仅供人肉 grep 的文本。",
+          inputs: ["服务日志", "异常上下文", "追踪 ID", "业务元数据"],
+          outputs: ["结构化日志流", "可查询事件", "可聚类上下文"],
+          risks: ["字段不统一", "缺少用户 / 请求 / 发布版本关联", "日志太 noisy"],
+          validations: ["关键字段是否统一", "能否查询影响面", "能否被 triage 自动消费"],
+          dependencies: ["Observe", "CI 验证", "Triage"],
+          aiPrompts: [
+            "请补全结构化日志最少应该包含的字段。",
+            "列出最影响 AI 分析效果的日志缺陷。",
+            "如何把日志字段设计成可直接支撑工单生成？"
+          ],
+          status: "clear",
+          x: 302,
+          y: 554,
+          rx: 10,
+          ry: -8
+        },
+        {
+          id: "architect",
+          title: "Architect",
+          layer: "org",
+          summary: "设计 SOP、系统边界、验证方式和 AI 的工作标准。",
+          goal: "定义“好”的标准，建设 harness，而不是只写具体代码。",
+          inputs: ["业务方向", "系统现状", "失败经验", "质量标准"],
+          outputs: ["SOP", "边界定义", "验证规则", "系统改造方向"],
+          risks: ["角色只停留在想法层，没有沉淀成系统", "标准无法执行", "过度依赖个人脑力"],
+          validations: ["是否形成 SOP", "是否落到工具与规则", "是否能被团队复用"],
+          dependencies: ["Monorepo", "Task 编排", "全局流程"],
+          aiPrompts: [
+            "帮我把 Architect 节点展开成具体职责清单。",
+            "如何把个人经验变成 Agent 可执行的 SOP？",
+            "这个角色最难被替代的判断力在哪里？"
+          ],
+          status: "clear",
+          x: 720,
+          y: 566,
+          rx: -8,
+          ry: 8
+        },
+        {
+          id: "operator",
+          title: "Operator",
+          layer: "org",
+          summary: "调查、验证、UI 细化、审核和风险判断，承担人类的最后责任。",
+          goal: "把人的精力从重复实现转移到验证、审美、判断、细部修正与风险把关。",
+          inputs: ["AI 产出", "分诊结果", "验证结果", "用户反馈"],
+          outputs: ["风险确认", "细节修正", "最终审核", "反馈闭环"],
+          risks: ["职责不清导致沦为被动执行", "审核标准不一致", "对 AI 输出过度信任"],
+          validations: ["是否有明确审核维度", "是否承担最终风险判断", "是否反馈回 SOP 改进"],
+          dependencies: ["AI 审查", "修复闭环", "Architect"],
+          aiPrompts: [
+            "补充 Operator 节点应该检查的审核清单。",
+            "如何避免 Operator 只做机械确认？",
+            "这个角色和 Architect 的边界应如何划分？"
+          ],
+          status: "todo",
+          x: 960,
+          y: 582,
+          rx: 8,
+          ry: -10
+        }
+      ];
+
+      const edges = [
+        ["idea", "prompt"],
+        ["prompt", "build"],
+        ["build", "review"],
+        ["review", "ci"],
+        ["ci", "deploy"],
+        ["deploy", "flags"],
+        ["deploy", "observe"],
+        ["observe", "triage"],
+        ["triage", "fix"],
+        ["fix", "review"],
+        ["fix", "observe"],
+        ["deploy", "rollback"],
+        ["observe", "rollback"],
+        ["monorepo", "build"],
+        ["monorepo", "ci"],
+        ["logs", "observe"],
+        ["logs", "triage"],
+        ["architect", "idea"],
+        ["architect", "prompt"],
+        ["architect", "monorepo"],
+        ["operator", "review"],
+        ["operator", "fix"],
+        ["flags", "observe"]
+      ];
+
+      const state = {
+        activeNodeId: "review",
+        focus: "all",
+        statuses: {},
+        notes: {}
+      };
+
+      const flowViewport = document.getElementById("flowViewport");
+      const flowCanvas = document.getElementById("flowCanvas");
+      const tree = document.getElementById("tree");
+      const focusActions = document.getElementById("focusActions");
+      const svg = document.getElementById("connections");
+      const nodeNotes = document.getElementById("nodeNotes");
+      const promptBox = document.getElementById("promptBox");
+      const GRAPH_PADDING = 36;
+      const GRAPH_MIN_WIDTH = 680;
+      const GRAPH_MIN_HEIGHT = 520;
+
+      function loadLocalState() {
+        try {
+          state.statuses = JSON.parse(localStorage.getItem("workflow-statuses") || "{}");
+          state.notes = JSON.parse(localStorage.getItem("workflow-notes") || "{}");
+        } catch {
+          state.statuses = {};
+          state.notes = {};
+        }
+      }
+
+      function saveLocalState() {
+        localStorage.setItem("workflow-statuses", JSON.stringify(state.statuses));
+        localStorage.setItem("workflow-notes", JSON.stringify(state.notes));
+      }
+
+      function getNode(id) {
+        return nodes.find((node) => node.id === id);
+      }
+
+      function getStatus(node) {
+        return state.statuses[node.id] || node.status;
+      }
+
+      function statusMeta(status) {
+        if (status === "clear") return { label: "已清晰", className: "status-clear" };
+        if (status === "risk") return { label: "高风险", className: "status-risk" };
+        return { label: "待补充", className: "status-todo" };
+      }
+
+      function nodeVisible(node) {
+        if (state.focus === "all") return true;
+        const group = groups.find((item) => item.id === state.focus);
+        return group ? group.focus.includes(node.id) : true;
+      }
+
+      function renderTree() {
+        tree.innerHTML = groups
+          .map((group) => {
+            const buttons = group.focus
+              .map((id) => {
+                const node = getNode(id);
+                const active = state.activeNodeId === id ? "active" : "";
+                return `<button class="${active}" data-node="${id}">${node.title}</button>`;
+              })
+              .join("");
+            return `
+              <section class="tree-group">
+                <h3>${group.title}</h3>
+                <p>${group.subtitle}</p>
+                <div class="tree-buttons">${buttons}</div>
+              </section>
+            `;
+          })
+          .join("");
+
+        tree.querySelectorAll("[data-node]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.activeNodeId = button.dataset.node;
+            renderAll();
+          });
+        });
+      }
+
+      function renderFocusActions() {
+        const allActions = [{ id: "all", label: "全局" }].concat(
+          groups.map((group) => ({ id: group.id, label: group.title }))
+        );
+
+        focusActions.innerHTML = allActions
+          .map(
+            (action) =>
+              `<button class="${state.focus === action.id ? "active" : ""}" data-focus="${action.id}">${action.label}</button>`
+          )
+          .join("");
+
+        focusActions.querySelectorAll("[data-focus]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.focus = button.dataset.focus;
+            renderGraph();
+          });
+        });
+      }
+
+      function renderGraph() {
+        flowCanvas.querySelectorAll(".node").forEach((nodeEl) => nodeEl.remove());
+        svg.innerHTML = "";
+        flowCanvas.style.transform = "scale(1)";
+        flowCanvas.style.width = `${GRAPH_MIN_WIDTH}px`;
+        flowCanvas.style.height = `${GRAPH_MIN_HEIGHT}px`;
+        svg.setAttribute("viewBox", `0 0 ${GRAPH_MIN_WIDTH} ${GRAPH_MIN_HEIGHT}`);
+
+        const visibleNodes = nodes.filter(nodeVisible);
+        const nodeMap = new Map();
+
+        visibleNodes.forEach((node) => {
+          const meta = statusMeta(getStatus(node));
+          const el = document.createElement("button");
+          el.className = "node";
+          if (state.activeNodeId === node.id) el.classList.add("active");
+          el.style.left = `${node.x}px`;
+          el.style.top = `${node.y}px`;
+          el.style.transform = `perspective(1200px) rotateX(${node.rx}deg) rotateY(${node.ry}deg)`;
+          el.innerHTML = `
+            <div class="layer">${node.layer}</div>
+            <h3>${node.title}</h3>
+            <p>${node.summary}</p>
+            <div class="tags">
+              <span class="badge ${meta.className}">${meta.label}</span>
+            </div>
+          `;
+
+          el.addEventListener("click", () => {
+            state.activeNodeId = node.id;
+            renderAll();
+          });
+
+          el.addEventListener("dblclick", () => {
+            const owningGroup = groups.find((group) => group.focus.includes(node.id));
+            state.focus = owningGroup ? owningGroup.id : "all";
+            state.activeNodeId = node.id;
+            renderAll();
+          });
+
+          flowCanvas.appendChild(el);
+          nodeMap.set(node.id, el);
+        });
+
+        edges.forEach(([from, to]) => {
+          if (!nodeMap.has(from) || !nodeMap.has(to)) return;
+          const startEl = nodeMap.get(from);
+          const endEl = nodeMap.get(to);
+
+          const x1 = startEl.offsetLeft + startEl.offsetWidth / 2;
+          const y1 = startEl.offsetTop + startEl.offsetHeight / 2;
+          const x2 = endEl.offsetLeft + endEl.offsetWidth / 2;
+          const y2 = endEl.offsetTop + endEl.offsetHeight / 2;
+          const dx = Math.abs(x2 - x1) * 0.4;
+
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          const active = state.activeNodeId === from || state.activeNodeId === to;
+          path.setAttribute(
+            "d",
+            `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`
+          );
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", active ? "rgba(124, 225, 255, 0.7)" : "rgba(130, 190, 255, 0.18)");
+          path.setAttribute("stroke-width", active ? "2.6" : "1.4");
+          path.setAttribute("stroke-linecap", "round");
+          svg.appendChild(path);
+        });
+
+        nodes.forEach((node) => {
+          const el = nodeMap.get(node.id);
+          if (!el) return;
+          const visible = nodeVisible(node);
+          const connected =
+            state.focus === "all" ||
+            node.id === state.activeNodeId ||
+            edges.some(([from, to]) => (from === state.activeNodeId && to === node.id) || (to === state.activeNodeId && from === node.id));
+          if (visible && !connected && state.focus !== "all") {
+            el.classList.add("dim");
+          }
+        });
+
+        fitGraphToViewport(nodeMap);
+      }
+
+      function fitGraphToViewport(nodeMap) {
+        if (!nodeMap.size) return;
+
+        let maxRight = 0;
+        let maxBottom = 0;
+        let minLeft = Infinity;
+        let minTop = Infinity;
+
+        nodeMap.forEach((el) => {
+          const left = el.offsetLeft;
+          const top = el.offsetTop;
+          const right = left + el.offsetWidth;
+          const bottom = top + el.offsetHeight;
+          minLeft = Math.min(minLeft, left);
+          minTop = Math.min(minTop, top);
+          maxRight = Math.max(maxRight, right);
+          maxBottom = Math.max(maxBottom, bottom);
+        });
+
+        const boxWidth = maxRight - minLeft + GRAPH_PADDING * 2;
+        const boxHeight = maxBottom - minTop + GRAPH_PADDING * 2;
+        const contentWidth = Math.max(GRAPH_MIN_WIDTH, maxRight + GRAPH_PADDING);
+        const contentHeight = Math.max(GRAPH_MIN_HEIGHT, maxBottom + GRAPH_PADDING);
+        const viewportWidth = flowViewport.clientWidth;
+        const viewportHeight = flowViewport.clientHeight;
+        const scale = Math.min(
+          viewportWidth / boxWidth,
+          viewportHeight / boxHeight
+        );
+        const appliedScale = Math.min(scale, 1);
+        const offsetX = Math.max(
+          GRAPH_PADDING,
+          (viewportWidth - boxWidth * appliedScale) / 2
+        );
+        const offsetY = GRAPH_PADDING;
+
+        flowCanvas.style.width = `${contentWidth}px`;
+        flowCanvas.style.height = `${contentHeight}px`;
+        flowCanvas.style.transform = `translate(${offsetX - minLeft * appliedScale}px, ${offsetY - minTop * appliedScale}px) scale(${appliedScale})`;
+        svg.setAttribute("viewBox", `0 0 ${contentWidth} ${contentHeight}`);
+        svg.setAttribute("width", `${contentWidth}`);
+        svg.setAttribute("height", `${contentHeight}`);
+      }
+
+      function renderDetails() {
+        const node = getNode(state.activeNodeId);
+        const status = statusMeta(getStatus(node));
+
+        document.getElementById("detailTitle").textContent = node.title;
+        document.getElementById("detailSummary").textContent = node.summary;
+        document.getElementById("detailGoal").textContent = node.goal;
+        document.getElementById("detailLayer").textContent = node.layer;
+
+        const chip = document.getElementById("detailStatusChip");
+        chip.textContent = status.label;
+        chip.className = `chip ${status.className}`;
+
+        renderList("detailInputs", node.inputs);
+        renderList("detailOutputs", node.outputs);
+        renderList("detailRisks", node.risks);
+        renderList("detailValidations", node.validations);
+        renderList("detailDependencies", node.dependencies);
+
+        promptBox.textContent =
+          `请帮我补全「${node.title}」这个节点，背景是一个以 AI 为中心的快速构建、验证、发布、自愈系统。\n\n` +
+          `当前节点摘要：${node.summary}\n` +
+          `节点目标：${node.goal}\n\n` +
+          `请从下面几个角度补全：\n` +
+          `1. 这个节点最关键的输入、输出分别是什么\n` +
+          `2. 它最容易遗漏的失败模式是什么\n` +
+          `3. 应该怎样验证这个节点真正有效\n` +
+          `4. 它和上下游节点之间最容易形成的新瓶颈是什么\n` +
+          `5. 如果要让 AI 真正执行这个节点，需要哪些约束、SOP 或工具能力\n\n` +
+          `额外参考问题：\n- ${node.aiPrompts.join("\n- ")}`;
+
+        nodeNotes.value = state.notes[node.id] || "";
+        document.querySelectorAll(".status-actions .ghost").forEach((button) => {
+          button.classList.toggle("active", button.dataset.status === getStatus(node));
+        });
+      }
+
+      function renderList(id, items) {
+        document.getElementById(id).innerHTML = items.map((item) => `<li>${item}</li>`).join("");
+      }
+
+      function renderAll() {
+        renderTree();
+        renderFocusActions();
+        renderGraph();
+        renderDetails();
+      }
+
+      document.getElementById("copyPrompt").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(promptBox.textContent);
+          document.getElementById("copyPrompt").textContent = "已复制";
+          setTimeout(() => {
+            document.getElementById("copyPrompt").textContent = "复制补全提示词";
+          }, 1200);
+        } catch {
+          alert("复制失败，请手动复制右侧提示词。");
+        }
+      });
+
+      document.getElementById("markReviewed").addEventListener("click", () => {
+        state.statuses[state.activeNodeId] = "clear";
+        saveLocalState();
+        renderAll();
+      });
+
+      nodeNotes.addEventListener("input", () => {
+        state.notes[state.activeNodeId] = nodeNotes.value;
+        saveLocalState();
+      });
+
+      document.querySelectorAll(".status-actions .ghost").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.statuses[state.activeNodeId] = button.dataset.status;
+          saveLocalState();
+          renderAll();
+        });
+      });
+
+      window.addEventListener("resize", () => {
+        renderGraph();
+      });
+
+      loadLocalState();
+      renderAll();
+    </script>
+  </body>
+</html>
